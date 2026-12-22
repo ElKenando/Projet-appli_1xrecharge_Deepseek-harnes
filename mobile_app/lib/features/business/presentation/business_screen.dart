@@ -10,6 +10,7 @@ const _navy = Color(0xFF0E2A3F);
 const _green = Color(0xFF0ABF7C);
 const _gold = Color(0xFFE8B93C);
 const _red = Color(0xFFC8102E);
+const _whatsappGreen = Color(0xFF25D366);
 const _download1xBetUrl = 'https://reffpa.com/L?tag=d_1712345m_4129c_&site=1712345&ad=4129';
 const _promoCode = 'gagne228';
 // À garder synchronisé avec `version:` dans pubspec.yaml.
@@ -28,6 +29,29 @@ String _fmt(int v) {
 
 String _normalizeWhatsapp(String raw) => raw.replaceAll(RegExp(r'[\s.\-]'), '');
 
+// --- Pays supportés pour WhatsApp (indicatif pré-rempli) ---
+const _countries = [
+  CountryInfo('Togo', 'TG', '+228', '🇹🇬'),
+  CountryInfo('Bénin', 'BJ', '+229', '🇧🇯'),
+  CountryInfo('Ghana', 'GH', '+233', '🇬🇭'),
+  CountryInfo('Nigeria', 'NG', '+234', '🇳🇬'),
+  CountryInfo('Côte d\'Ivoire', 'CI', '+225', '🇨🇮'),
+  CountryInfo('Sénégal', 'SN', '+221', '🇸🇳'),
+  CountryInfo('Cameroun', 'CM', '+237', '🇨🇲'),
+  CountryInfo('France', 'FR', '+33', '🇫🇷'),
+  CountryInfo('Maroc', 'MA', '+212', '🇲🇦'),
+  CountryInfo('Algérie', 'DZ', '+213', '🇩🇿'),
+  CountryInfo('Tunisie', 'TN', '+216', '🇹🇳'),
+];
+
+class CountryInfo {
+  final String name;
+  final String code;
+  final String dialCode;
+  final String flag;
+  const CountryInfo(this.name, this.code, this.dialCode, this.flag);
+}
+
 class BusinessScreen extends ConsumerStatefulWidget {
   const BusinessScreen({super.key});
 
@@ -39,21 +63,45 @@ class _BusinessScreenState extends ConsumerState<BusinessScreen> {
   final _formKey = GlobalKey<FormState>();
   final _idCtrl = TextEditingController();
   final _whatsappCtrl = TextEditingController();
+  final _codeCtrl = TextEditingController();
+  CountryInfo _selectedCountry = _countries.first; // Togo par défaut
 
   @override
   void dispose() {
     _idCtrl.dispose();
     _whatsappCtrl.dispose();
+    _codeCtrl.dispose();
     super.dispose();
   }
 
   Future<void> _submit(AppLocalizations tr) async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    final ok = await ref.read(profileProvider.notifier).login(_idCtrl.text.trim(), _normalizeWhatsapp(_whatsappCtrl.text));
-    if (!mounted || ok) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(tr.t('loginFailed', 'Connexion impossible. Vérifie ton ID 1xBet et ton WhatsApp, puis réessaie.', 'Could not sign in. Check your 1xBet ID and WhatsApp, then try again.'))),
-    );
+    final fullNumber = _selectedCountry.dialCode + _normalizeWhatsapp(_whatsappCtrl.text);
+    final ok = await ref.read(profileProvider.notifier).login(_idCtrl.text.trim(), fullNumber);
+    if (!mounted) return;
+    if (!ok) {
+      final state = ref.read(profileProvider);
+      String msg;
+      if (state.error == 'invalid_player_id') {
+        msg = tr.t('invalidPlayerId', 'Cet ID 1xBet n\'existe pas.', 'This 1xBet ID does not exist.');
+      } else {
+        msg = tr.t('loginFailed', 'Connexion impossible. Vérifie ton ID 1xBet et ton WhatsApp, puis réessaie.', 'Could not sign in. Check your 1xBet ID and WhatsApp, then try again.');
+      }
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    }
+  }
+
+  Future<void> _verifyCode(AppLocalizations tr) async {
+    if (!(_codeCtrl.text.trim().length == 4)) return;
+    final ok = await ref.read(profileProvider.notifier).verifyWhatsAppCode(_codeCtrl.text.trim());
+    if (!mounted) return;
+    if (!ok) {
+      final state = ref.read(profileProvider);
+      String msg = state.error == 'invalid_code'
+          ? tr.t('invalidCode', 'Code incorrect. Réessaie.', 'Invalid code. Try again.')
+          : tr.t('verifyFailed', 'Échec de la vérification.', 'Verification failed.');
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    }
   }
 
   @override
@@ -78,11 +126,292 @@ class _BusinessScreenState extends ConsumerState<BusinessScreen> {
             ),
         ],
       ),
-      body: profile == null ? _loginForm(tr, state.loading) : _account(profile, tr, en),
+      body: state.awaitingWhatsAppCode
+          ? _whatsappCodeForm(tr, state.pendingPlayerId!, state.pendingWhatsapp!, state.loading)
+          : profile == null
+              ? _loginForm(tr, state.loading)
+              : _account(profile, tr, en),
     );
   }
 
+  // ============================================================
+  //  Formulaire de connexion — design professionnel
+  // ============================================================
   Widget _loginForm(AppLocalizations tr, bool loading) {
+    return Form(
+      key: _formKey,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+        children: [
+          // --- Logo / Avatar ---
+          Center(
+            child: Container(
+              width: 76,
+              height: 76,
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF12344D), Color(0xFF1B5E8A)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF12344D).withValues(alpha: 0.3),
+                    blurRadius: 18,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: const Icon(Icons.lock_outline, color: Colors.white, size: 34),
+            ),
+          ),
+          const SizedBox(height: 20),
+          // --- Titre ---
+          Text(
+            tr.t('loginTitle', 'Connecte-toi à ton compte', 'Sign in to your account'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: _navy, letterSpacing: -0.3),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            tr.t('loginSub', 'Seuls ton ID 1xBet et ton numéro WhatsApp sont nécessaires pour accéder à ton profil.', 'Only your 1xBet ID and your WhatsApp number are needed to access your profile.'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 13, color: Colors.grey, height: 1.4),
+          ),
+          const SizedBox(height: 28),
+
+          // --- Carte blanche contenant le formulaire ---
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.06),
+                  blurRadius: 24,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // --- Label ID 1xBet ---
+                Text(
+                  tr.t('playerIdLabel', 'ID 1xBet', '1xBet ID'),
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _navy),
+                ),
+                const SizedBox(height: 8),
+                // --- Champ ID 1xBet ---
+                TextFormField(
+                  controller: _idCtrl,
+                  textInputAction: TextInputAction.next,
+                  decoration: InputDecoration(
+                    hintText: 'XXXXXXXXXXXXX',
+                    hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),
+                    prefixIcon: Icon(Icons.person_outline, color: Colors.grey.shade500),
+                    filled: true,
+                    fillColor: const Color(0xFFF6F8FA),
+                    contentPadding: const EdgeInsets.symmetric(vertical: 14, horizontal: 14),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide.none,
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(color: _green, width: 1.6),
+                    ),
+                    errorBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide(color: Colors.red.shade300),
+                    ),
+                    focusedErrorBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(color: Colors.red, width: 1.6),
+                    ),
+                  ),
+                  style: const TextStyle(fontSize: 15),
+                  validator: (v) {
+                    final value = (v ?? '').trim();
+                    if (value.isEmpty) return tr.t('playerIdRequired', 'Entre ton ID 1xBet', 'Enter your 1xBet ID');
+                    if (!RegExp(r'^\d+$').hasMatch(value)) {
+                      return tr.t('playerIdInvalid', 'ID invalide (chiffres uniquement)', 'Invalid ID (digits only)');
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 18),
+
+                // --- Label Numéro WhatsApp ---
+                Row(
+                  children: [
+                    Icon(Icons.chat_bubble_outline, size: 15, color: _whatsappGreen),
+                    const SizedBox(width: 5),
+                    Text(
+                      tr.t('whatsappLabel', 'Numéro WhatsApp', 'WhatsApp number'),
+                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _navy),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+
+                // --- Ligne : Sélecteur de pays + Champ numéro ---
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Sélecteur d'indicatif pays
+                    Container(
+                      height: 50,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF6F8FA),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: Colors.grey.shade200),
+                      ),
+                      child: PopupMenuButton<CountryInfo>(
+                        initialValue: _selectedCountry,
+                        onSelected: (c) => setState(() => _selectedCountry = c),
+                        position: PopupMenuPosition.under,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        color: Colors.white,
+                        itemBuilder: (_) => _countries
+                            .map((c) => PopupMenuItem(
+                                  value: c,
+                                  height: 48,
+                                  child: Row(
+                                    children: [
+                                      Text(c.flag, style: const TextStyle(fontSize: 20)),
+                                      const SizedBox(width: 10),
+                                      Expanded(child: Text(c.name, style: const TextStyle(fontSize: 14))),
+                                      const SizedBox(width: 8),
+                                      Text(c.dialCode, style: TextStyle(fontSize: 13, color: Colors.grey.shade600, fontWeight: FontWeight.w600)),
+                                    ],
+                                  ),
+                                ))
+                            .toList(),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(_selectedCountry.flag, style: const TextStyle(fontSize: 20)),
+                              const SizedBox(width: 6),
+                              Text(
+                                _selectedCountry.dialCode,
+                                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: _navy),
+                              ),
+                              const SizedBox(width: 4),
+                              Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: Colors.grey.shade600),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    // Champ numéro WhatsApp (local)
+                    Expanded(
+                      child: TextFormField(
+                        controller: _whatsappCtrl,
+                        keyboardType: TextInputType.phone,
+                        textInputAction: TextInputAction.done,
+                        onFieldSubmitted: (_) => _submit(tr),
+                        decoration: InputDecoration(
+                          hintText: '99 87 78 45',
+                          hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),
+                          filled: true,
+                          fillColor: const Color(0xFFF6F8FA),
+                          contentPadding: const EdgeInsets.symmetric(vertical: 14, horizontal: 14),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: BorderSide.none,
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: const BorderSide(color: _whatsappGreen, width: 1.6),
+                          ),
+                          errorBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: BorderSide(color: Colors.red.shade300),
+                          ),
+                          focusedErrorBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: const BorderSide(color: Colors.red, width: 1.6),
+                          ),
+                        ),
+                        style: const TextStyle(fontSize: 15, letterSpacing: 0.5),
+                        validator: (v) {
+                          final value = _normalizeWhatsapp(v ?? '');
+                          if (value.isEmpty) return tr.t('whatsappRequired', 'Entre ton numéro WhatsApp', 'Enter your WhatsApp number');
+                          if (!RegExp(r'^\d{8,10}$').hasMatch(value)) {
+                            return tr.t('whatsappLocalInvalid', '8 à 10 chiffres, sans indicatif', '8 to 10 digits, without country code');
+                          }
+                          return null;
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 24),
+                // --- Bouton Se connecter ---
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: loading ? null : () => _submit(tr),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: _green,
+                      disabledBackgroundColor: _green.withValues(alpha: 0.6),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      padding: const EdgeInsets.symmetric(vertical: 15),
+                      elevation: 0,
+                    ),
+                    child: loading
+                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                        : Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.login_rounded, size: 19),
+                              const SizedBox(width: 8),
+                              Text(tr.t('login', 'Se connecter', 'Sign in'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                            ],
+                          ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          // --- Note de confidentialité ---
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.shield_outlined, size: 14, color: Colors.grey.shade500),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  tr.t('loginPrivacy', 'Ces deux informations servent uniquement à identifier ton compte Mobcash.', 'These two details are only used to identify your Mobcash account.'),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 12, color: Colors.grey.shade600, height: 1.3),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          Text(
+            '${tr.t('appVersion', 'Version', 'Version')} $_appVersion',
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 12, color: Colors.grey),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ============================================================
+  //  Formulaire du code de vérification WhatsApp
+  // ============================================================
+  Widget _whatsappCodeForm(AppLocalizations tr, String playerId, String whatsapp, bool loading) {
     return Form(
       key: _formKey,
       child: ListView(
@@ -93,79 +422,17 @@ class _BusinessScreenState extends ConsumerState<BusinessScreen> {
               width: 72,
               height: 72,
               decoration: const BoxDecoration(color: Color(0xFF12344D), shape: BoxShape.circle),
-              child: const Icon(Icons.lock_outline, color: Colors.white, size: 34),
+              child: const Icon(Icons.sms_outlined, color: Colors.white, size: 34),
             ),
           ),
           const SizedBox(height: 16),
-          Text(
-            tr.t('loginTitle', 'Connecte-toi à ton compte', 'Sign in to your account'),
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: _navy),
-          ),
+          Text(tr.t('codeTitle', 'Vérification WhatsApp', 'WhatsApp verification'), textAlign: TextAlign.center, style: const TextStyle(color: _navy, fontSize: 20, fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
-          Text(
-            tr.t('loginSub', 'Seuls ton ID 1xBet et ton numéro WhatsApp sont nécessaires pour accéder à ton profil.', 'Only your 1xBet ID and your WhatsApp number are needed to access your profile.'),
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 13, color: Colors.grey, height: 1.4),
-          ),
+          Text('$playerId · $whatsapp', textAlign: TextAlign.center),
           const SizedBox(height: 24),
-          TextFormField(
-            controller: _idCtrl,
-            textInputAction: TextInputAction.next,
-            decoration: InputDecoration(
-              labelText: tr.t('playerIdLabel', 'ID 1xBet', '1xBet ID'),
-              hintText: 'lessouries2',
-              prefixIcon: const Icon(Icons.person_outline),
-            ),
-            validator: (v) {
-              final value = (v ?? '').trim();
-              if (value.isEmpty) return tr.t('playerIdRequired', 'Entre ton ID 1xBet', 'Enter your 1xBet ID');
-              if (!RegExp(r'^[A-Za-z0-9_.\-]{3,}$').hasMatch(value)) {
-                return tr.t('playerIdInvalid', 'ID invalide (3 caractères min., sans espace)', 'Invalid ID (min. 3 characters, no spaces)');
-              }
-              return null;
-            },
-          ),
-          const SizedBox(height: 14),
-          TextFormField(
-            controller: _whatsappCtrl,
-            keyboardType: TextInputType.phone,
-            textInputAction: TextInputAction.done,
-            onFieldSubmitted: (_) => _submit(tr),
-            decoration: InputDecoration(
-              labelText: tr.t('whatsappLabel', 'Numéro WhatsApp', 'WhatsApp number'),
-              hintText: '+228 99 87 78 45',
-              prefixIcon: const Icon(Icons.chat_bubble_outline),
-            ),
-            validator: (v) {
-              final value = _normalizeWhatsapp(v ?? '');
-              if (value.isEmpty) return tr.t('whatsappRequired', 'Entre ton numéro WhatsApp', 'Enter your WhatsApp number');
-              if (!RegExp(r'^\+?\d{8,15}$').hasMatch(value)) {
-                return tr.t('whatsappInvalid', 'Numéro WhatsApp invalide', 'Invalid WhatsApp number');
-              }
-              return null;
-            },
-          ),
-          const SizedBox(height: 22),
-          FilledButton(
-            onPressed: loading ? null : () => _submit(tr),
-            style: FilledButton.styleFrom(backgroundColor: _green, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)), padding: const EdgeInsets.symmetric(vertical: 14)),
-            child: loading
-                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                : Text(tr.t('login', 'Se connecter', 'Sign in'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            tr.t('loginPrivacy', 'Ces deux informations servent uniquement à identifier ton compte Mobcash.', 'These two details are only used to identify your Mobcash account.'),
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 12, color: Colors.grey),
-          ),
-          const SizedBox(height: 18),
-          Text(
-            '${tr.t('appVersion', 'Version', 'Version')} $_appVersion',
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 12, color: Colors.grey),
-          ),
+          TextFormField(controller: _codeCtrl, maxLength: 4, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: tr.t('verificationCode', 'Code à 4 chiffres', '4-digit code')), onFieldSubmitted: (_) => _verifyCode(tr)),
+          FilledButton(onPressed: loading ? null : () => _verifyCode(tr), child: Text(tr.t('verify', 'Vérifier', 'Verify'))),
+          TextButton(onPressed: loading ? null : () { _codeCtrl.clear(); ref.read(profileProvider.notifier).cancelWhatsAppVerification(); }, child: Text(tr.t('changeNumber', 'Modifier le numéro', 'Change number'))),
         ],
       ),
     );

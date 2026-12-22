@@ -80,6 +80,7 @@ class _DepositScreenState extends ConsumerState<DepositScreen> {
                   existingKey: _idem,
                 );
                 if (ref.read(transactionViewModelProvider).hasValue) {
+                  if (!context.mounted) return;
                   context.push('/receipt');
                 }
               },

@@ -14,7 +14,7 @@ class HistoryDetailScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _row('RÃ©fÃ©rence', tx.reference),
+            _row('Référence', tx.reference),
             _row('Type', tx.type),
             _row('Moyen', tx.method),
             _row('Montant', '${tx.amount} FCFA'),
@@ -23,7 +23,7 @@ class HistoryDetailScreen extends StatelessWidget {
             _row('Statut', tx.status),
             _row('Date', '${tx.createdAt.day}/${tx.createdAt.month}/${tx.createdAt.year} ${tx.createdAt.hour}:${tx.createdAt.minute}'),
             const SizedBox(height: 24),
-            FilledButton(onPressed: () {}, child: const Text('Voir le reÃ§u')),
+            FilledButton(onPressed: () {}, child: const Text('Voir le reçu')),
           ],
         ),
       ),

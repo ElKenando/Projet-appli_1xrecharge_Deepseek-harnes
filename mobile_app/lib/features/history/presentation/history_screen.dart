@@ -44,7 +44,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                 padding: const EdgeInsets.all(12),
                 child: TextField(
                   decoration: InputDecoration(
-                    hintText: 'Rechercher rÃ©fÃ©rence',
+                    hintText: 'Rechercher référence',
                     prefixIcon: const Icon(Icons.search),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                   ),
@@ -71,7 +71,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                       final t = filtered[i];
                       return ListTile(
                         title: Text(t.reference, style: const TextStyle(fontWeight: FontWeight.bold)),
-                        subtitle: Text('${t.type} Â· ${t.method} Â· ${t.createdAt.day}/${t.createdAt.month}/${t.createdAt.year}'),
+                        subtitle: Text('${t.type} · ${t.method} · ${t.createdAt.day}/${t.createdAt.month}/${t.createdAt.year}'),
                         trailing: Text('${t.amount} FCFA', style: TextStyle(fontWeight: FontWeight.bold, color: t.type == 'deposit' ? Colors.green : Colors.red)),
                         leading: Container(
                           width: 12, height: 12,

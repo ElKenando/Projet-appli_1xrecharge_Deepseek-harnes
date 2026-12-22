@@ -10,7 +10,7 @@ class ActionButton extends StatelessWidget {
   const ActionButton({
     required this.label,
     required this.onTap,
-    this.subtitle = 'Flooz Â· Tmoney Â· Pispi',
+    this.subtitle = 'Flooz · Tmoney · Pispi',
     this.icon = Icons.arrow_downward,
     this.color = Colors.amber,
     this.enabled = true,

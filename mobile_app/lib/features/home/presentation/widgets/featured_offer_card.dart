@@ -5,7 +5,7 @@ class FeaturedOfferCard extends StatelessWidget {
   const FeaturedOfferCard({required this.offerIndex, super.key});
 
   static const _titles = ['Bonus +100%', 'Temps fort', 'Nouveau service'];
-  static const _subtitles = ['Jusqu\'au 31/12', 'Match du soir', 'Paiement instantanÃ©'];
+  static const _subtitles = ['Jusqu\'au 31/12', 'Match du soir', 'Paiement instantané'];
 
   @override
   Widget build(BuildContext context) => SizedBox(

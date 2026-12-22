@@ -53,8 +53,8 @@ class _WithdrawScreenState extends ConsumerState<WithdrawScreen> {
             const SizedBox(height: 16),
             TextFormField(
               controller: _phoneCtrl,
-              decoration: const InputDecoration(labelText: 'NumÃ©ro cible'),
-              validator: (v) => (v == null || v.length < 8) ? 'NumÃ©ro invalide' : null,
+              decoration: const InputDecoration(labelText: 'Numéro cible'),
+              validator: (v) => (v == null || v.length < 8) ? 'Numéro invalide' : null,
             ),
             const SizedBox(height: 16),
             TextFormField(
@@ -88,6 +88,7 @@ class _WithdrawScreenState extends ConsumerState<WithdrawScreen> {
                   existingKey: _idem,
                 );
                 if (ref.read(transactionViewModelProvider).hasValue) {
+                  if (!context.mounted) return;
                   context.push('/receipt');
                 }
               },

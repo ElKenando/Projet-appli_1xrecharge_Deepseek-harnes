@@ -37,3 +37,4 @@ apercu_*.png
 cdp_shot*.ps1
 install_android_emulator.ps1
 Aperçus/
+.env
