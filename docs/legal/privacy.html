@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1xRecharge - Politique de confidentialité</title>
+  <style>
+    body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif;background:#f8f9fa;color:#333}
+    .container{max-width:860px;margin:2rem auto;padding:0 1rem}
+    h1{font-size:2rem;margin-bottom:0.5rem}
+    h2{font-size:1.25rem;margin-top:1.5rem}
+    .section{margin-bottom:2rem;padding-bottom:2rem;border-bottom:1px solid #eaeaea}
+    a{color:#0d6efd;text-decoration:none}a:hover{text-decoration:underline}
+    .footer{font-size:0.8rem;color:#666;margin-top:3rem}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Politique de confidentialité</h1>
+    <p>Dernière mise à jour : [DATE_MAJ]</p>
+    <div class="section">
+      <h2>Responsable du traitement</h2>
+      <p>[NOM_ENTITE]</p>
+      <p>Adresse : [ADRESSE_LOME]</p>
+      <p>Email support : [EMAIL_SUPPORT]</p>
+      <h2>Données collectées</h2>
+      <p>Lors de l'utilisation de l'application Mobcash (1xRecharge), les catégories de données suivantes sont traitées :</p>
+      <ul>
+        <li><strong>Identifiant joueur 1xBet :</strong> Saisie manuelle par l'opérateur/caisse dans le cadre du service de recharge. Aucune vérification automatique via API publique 1xBet n'est effectuée.</li>
+        <li><strong>Numéro WhatsApp :</strong> Saisie volontaire pour l'envoi d'OTP (code à 4 chiffres) et notifications de transaction.</li>
+        <li><strong>Statuts de dépôt (PENDING, PAYMENT_CONFIRMED, CREDITING_1XBET, COMPLETED, FAILED, NEEDS_REVIEW) :</strong> Stockés dans la base de données Supabase publique.</li>
+        <li><strong>Montants et références de transaction :</strong> Montant en FCFA, référence unique NOT NULL.</li>
+      </ul>
+      <h2>Usage des données</h2>
+      <p>Les données sont utilisées pour :</p>
+      <ul>
+        <li>Traitement des recharges Mobcash (via opérateur Flooz/Tmoney/Pispi avec double validation operator <code>claim</code>/<code>confirm</code>).</li>
+        <li>Suivi des transactions dans la table <code>public.deposits</code> (Supabase).</li>
+        <li>Communication avec l'utilisateur par WhatsApp (OTP, confirmations).</li>
+      </ul>
+      <h2>Conservation</h2>
+      <p>Les données sont conservées conformément aux besoins opérationnels. Vous pouvez demander la suppression de vos données via la page dédiée.</p>
+    </div>
+    <div class="footer">
+      <p>1xRecharge · <span id="year"></span></p>
+    </div>
+  </div>
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

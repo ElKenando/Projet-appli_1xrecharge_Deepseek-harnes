@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1xRecharge - Conditions de service</title>
+  <style>
+    body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif;background:#f8f9fa;color:#333}
+    .container{max-width:860px;margin:2rem auto;padding:0 1rem}
+    h1{font-size:2rem;margin-bottom:0.5rem}
+    h2{font-size:1.25rem;margin-top:1.5rem}
+    .section{margin-bottom:2rem;padding-bottom:2rem;border-bottom:1px solid #eaeaea}
+    a{color:#0d6efd;text-decoration:none}a:hover{text-decoration:underline}
+    .footer{font-size:0.8rem;color:#666;margin-top:3rem}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Conditions de service</h1>
+    <p>Dernière mise à jour : [DATE_MAJ]</p>
+    <div class="section">
+      <h2>Objet du service</h2>
+      <p>1xRecharge permet aux utilisateurs de déposer des fonds dans des plateformes de jeu en ligne (ex: 1xBet, 1xStake) via des transactions Mobcash (Flooz, Tmoney, Pispi) en République du Congo.</p>
+      <h2>Authentification</h2>
+      <p>L'authentification se fait par OTP (code à 4 chiffres) envoyé via WhatsApp ou e-mail selon la préférence de l'utilisateur. L'identifiant joueur 1xBet est saisi manuellement par l'opérateur/caisse ; aucune vérification automatique via API publique 1xBet n'est effectuée.</p>
+      <h2>Transactions</h2>
+      <p>Les transactions sont traitées par l'opérateur Mobcash (Flooz/Tmoney/Pispi) avec double validation opérateur : <code>claim</code> (demande) et <code>confirm</code> (confirmation).</p>
+      <h2>Conservation des données</h2>
+      <p>Les données sont stockées dans la base de données Supabase publique (table <code>public.deposits</code>). Aucune donnée n'est partagée avec des tiers sans consentement explicite.</p>
+      <h2>Droit à l'oubli</h2>
+      <p>L'utilisateur peut demander la suppression complète de ses données via la page dédiée. La suppression inclut :</p>
+      <ul>
+        <li>L'identifiant joueur 1xBet (saisie manuelle)</li>
+        <li>Le numéro WhatsApp (saisie volontaire)</li>
+        <li>Toutes les transactions enregistrées dans Supabase</li>
+      </ul>
+    </div>
+    <div class="footer">
+      <p>1xRecharge · <span id="year"></span></p>
+    </div>
+  </div>
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
