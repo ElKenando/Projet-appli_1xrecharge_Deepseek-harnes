@@ -1,46 +1,48 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>1xRecharge - Suppression des données</title>
-  <style>
-    body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif;background:#f8f9fa;color:#333}
-    .container{max-width:860px;margin:2rem auto;padding:0 1rem}
-    h1{font-size:2rem;margin-bottom:0.5rem}
-    h2{font-size:1.25rem;margin-top:1.5rem}
-    .section{margin-bottom:2rem;padding-bottom:2rem;border-bottom:1px solid #eaeaea}
-    a{color:#0d6efd;text-decoration:none}a:hover{text-decoration:underline}
-    .footer{font-size:0.8rem;color:#666;margin-top:3rem}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1xRecharge - Suppression des données</title>
+<style>
+body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif;background:#f8f9fa;color:#333}
+.container{max-width:860px;margin:2rem auto;padding:0 1rem}
+header.legal-header{text-align:center;padding:2rem 1rem 1rem}
+header.legal-header h1{font-size:2rem;margin:0}
+header.legal-header p{margin:0.5rem 0 0;font-size:0.9rem;color:#666}
+.card{background:#fff;border:1px solid #eaeaea;border-radius:12px;padding:1.25rem;margin-bottom:1.25rem;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.card h2{margin:0 0 0.75rem;font-size:1.25rem}
+.card p,.card li{line-height:1.5}
+ol{margin:0.5rem 0;padding-left:1.2rem}
+.num{color:#0d6efd;font-weight:700}
+.footer{font-size:0.8rem;color:#666;margin-top:3rem;text-align:center}
+</style>
 </head>
 <body>
-  <div class="container">
-    <h1>Suppression des données et du compte</h1>
-    <div class="section">
-      <h2>Comment supprimer vos données</h2>
-      <p>Pour demander la suppression complète de vos données personnelles :</p>
-      <ul>
-        <li>Contactez le support à l'adresse <a href="mailto:lessouries2@gmail.com">lessouries2@gmail.com</a>.</li>
-        <li>Précisez votre identifiant joueur 1xBet et votre numéro WhatsApp enregistré.</li>
-        <li>L'opérateur procède à la suppression manuelle des données associées.</li>
-      </ul>
-      <h2>Données supprimées</h2>
-      <p>La suppression inclut :</p>
-      <ul>
-        <li>L'identifiant joueur 1xBet (saisie manuelle par l'opérateur)</li>
-        <li>Le numéro WhatsApp (saisie volontaire de l'utilisateur)</li>
-        <li>Toutes les transactions enregistrées dans la table <code>public.deposits</code> (Supabase)</li>
-      </ul>
-      <h2>Transparency / Transparence</h2>
-      <p>Les données de transaction peuvent être conservées temporairement pour répondre aux obligations légales ou de traçabilité (ex: litiges de paiement Mobcash Flooz/Tmoney/Pispi).</p>
-    </div>
-    <div class="footer">
-      <p>1xRecharge · <span id="year"></span> · Email : <a href="mailto:lessouries2@gmail.com">lessouries2@gmail.com</a></p>
-    </div>
-  </div>
-  <script>
-    document.getElementById('year').textContent = new Date().getFullYear();
-  </script>
+<div class="container">
+<header class="legal-header">
+<h1>Suppression des données et du compte</h1>
+<p>1xRecharge — Édité par <1xRecharge></p>
+</header>
+<div class="card">
+<h2>Procédure de demande de suppression</h2>
+<ol>
+<li><span class="num">1.</span> Envoyer un message à <a href="mailto:lessouries2@gmail.com"><lessouries2@gmail.com></a> demandant la suppression des données.</li>
+<li><span class="num">2.</span> Préciser votre identifiant joueur 1xBet et votre numéro WhatsApp enregistré.</li>
+<li><span class="num">3.</span> L'opérateur procède à la suppression manuelle des données associées.</li>
+</ol>
+<h2>Données supprimées</h2>
+<ul>
+<li>L'identifiant joueur 1xBet (saisie manuelle par l'opérateur)</li>
+<li>Le numéro WhatsApp (saisie volontaire de l'utilisateur)</li>
+<li>Toutes les transactions enregistrées dans la table <code>public.deposits</code> (Supabase)</li>
+</ul>
+<h2>Transparence</h2>
+<p>Les données de transaction peuvent être conservées temporairement pour répondre aux obligations légales ou de traçabilité (ex: litiges de paiement Mobcash Flooz/Tmoney/Pispi).</p>
+</div>
+<div class="footer">
+<p><1xRecharge> · <a href="mailto:lessouries2@gmail.com"><lessouries2@gmail.com></a> · Nyékonakpoe, Carrefour des éperviers, Lomé-Togo · <a href="https://elkenando.github.io/Projet-appli_1xrecharge_Deepseek-harnes/legal">https://elkenando.github.io/Projet-appli_1xrecharge_Deepseek-harnes/legal</a></p>
+</div>
+</div>
 </body>
 </html>

@@ -1,46 +1,71 @@
+<!-- GitHub Pages : activer depuis Settings > Pages > Source > Branch /docs /root > Save -->
 <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>1xRecharge - Conditions de service</title>
+  <title>1xRecharge - Conditions de service / CGU</title>
   <style>
     body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif;background:#f8f9fa;color:#333}
     .container{max-width:860px;margin:2rem auto;padding:0 1rem}
-    h1{font-size:2rem;margin-bottom:0.5rem}
-    h2{font-size:1.25rem;margin-top:1.5rem}
-    .section{margin-bottom:2rem;padding-bottom:2rem;border-bottom:1px solid #eaeaea}
-    a{color:#0d6efd;text-decoration:none}a:hover{text-decoration:underline}
-    .footer{font-size:0.8rem;color:#666;margin-top:3rem}
+    header.legal-header{text-align:center;padding:2rem 1rem 1rem}
+    header.legal-header h1{font-size:2rem;margin:0}
+    header.legal-header p{margin:0.5rem 0 0;font-size:0.9rem;color:#666}
+    .card{background:#fff;border:1px solid #eaeaea;border-radius:12px;padding:1.25rem;margin-bottom:1.25rem;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+    .card h2{margin:0 0 0.75rem;font-size:1.25rem}
+    .card p,.card li{line-height:1.5}
+    ul{margin:0.5rem 0;padding-left:1.2rem}
+    .num{color:#0d6efd;font-weight:700}
+    .footer{font-size:0.8rem;color:#666;margin-top:3rem;text-align:center}
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>Conditions de service</h1>
-    <p>Dernière mise à jour : <2026-12-24></p>
-    <div class="section">
-      <h2>Objet du service</h2>
-      <p>1xRecharge permet aux utilisateurs de déposer des fonds dans des plateformes de jeu en ligne (ex: 1xBet, 1xStake) via des transactions Mobcash (Flooz, Tmoney, Pispi) en République du Congo.</p>
-      <h2>Authentification</h2>
-      <p>L'authentification se fait par OTP (code à 4 chiffres) envoyé via WhatsApp ou e-mail selon la préférence de l'utilisateur. L'identifiant joueur 1xBet est saisi manuellement par l'opérateur/caisse ; aucune vérification automatique via API publique 1xBet n'est effectuée.</p>
-      <h2>Transactions</h2>
-      <p>Les transactions sont traitées par l'opérateur Mobcash (Flooz/Tmoney/Pispi) avec double validation opérateur : <code>claim</code> (demande) et <code>confirm</code> (confirmation).</p>
-      <h2>Conservation des données</h2>
-      <p>Les données sont stockées dans la base de données Supabase publique (table <code>public.deposits</code>). Aucune donnée n'est partagée avec des tiers sans consentement explicite.</p>
-      <h2>Droit à l'oubli</h2>
-      <p>L'utilisateur peut demander la suppression complète de ses données via la page dédiée. La suppression inclut :</p>
+    <header class="legal-header">
+      <h1>Mentions légales</h1>
+      <p>1xRecharge — Édité par <1xRecharge></p>
+    </div>
+    <div class="card">
+      <h2>Conditions de service / CGU</h2>
+      <p>Dernière mise à jour : <2026-12-28></p>
+      <h2><span class="num">1.</span> Objet</h2>
+      <p>1xRecharge est une plateforme numérique facilitant les demandes de dépôt et de retrait sur des services partenaires via le workflow Mobcash.</p>
+      <h2><span class="num">2.</span> Acceptation</h2>
+      <p>L'accès à l'application vaut acceptation pleine et entière des présentes CGU.</p>
+      <h2><span class="num">3.</span> Services proposés</h2>
       <ul>
-        <li>L'identifiant joueur 1xBet (saisie manuelle)</li>
-        <li>Le numéro WhatsApp (saisie volontaire)</li>
-        <li>Toutes les transactions enregistrées dans Supabase</li>
+        <li>Dépôts et retraits via Flooz, Tmoney et Pispi.</li>
+        <li>Intermédiation de dépôt/retrait via Mobcash (Flooz, Tmoney, Pispi).</li>
+        <li>Suivi des statuts de transaction (table <code>public.deposits</code>).</li>
+        <li>Authentification par OTP WhatsApp ou e-mail.</li>
+        <li>Assistance client.</li>
       </ul>
+      <h2><span class="num">4.</span> Conditions d'utilisation</h2>
+      <ul>
+        <li>Fournir un ID joueur exact.</li>
+        <li>Respecter la loi applicable.</li>
+        <li>Ne pas contourner les contrôles ni abuser des canaux OTP.</li>
+        <li>Protéger son appareil et ses codes.</li>
+      </ul>
+      <h2><span class="num">5.</span> Limitation de responsabilité</h2>
+      <ul>
+        <li>1xRecharge agit comme intermédiaire technique et de caisse (double validation opérateur <code>claim</code>/<code>confirm</code>).</li>
+        <li>Aucune garantie d'API publique 1xBet : l'ID joueur est vérifié/confirmé côté opérateur/caisse.</li>
+        <li>L'OTP WhatsApp/e-mail prouve seulement la possession du canal.</li>
+        <li>Aucune responsabilité n'est engagée pour les pertes de paris, erreurs d'ID, blocages chez des tiers ou interruptions réseau/opérateur.</li>
+      </ul>
+      <h2><span class="num">6.</span> Sécurité</h2>
+      <p>Chiffrement en transit, contrôle d'accès côté serveur et séparation des rôles.</p>
+      <h2><span class="num">7.</span> Suspension de compte</h2>
+      <p>Suspension ou clôture possible en cas de fraude, usurpation d'ID ou violation des CGU.</p>
+      <h2><span class="num">8.</span> Modification</h2>
+      <p>Mise à jour possible à tout moment avec publication sur la page officielle.</p>
+      <h2><span class="num">9.</span> Contact</h2>
+      <p>Support via <lessouries2@gmail.com> et les canaux officiels de <1xRecharge>.</p>
     </div>
     <div class="footer">
-      <p>1xRecharge · <span id="year"></span></p>
+      <p><1xRecharge> · <a href="mailto:lessouries2@gmail.com"><lessouries2@gmail.com></a> · Nyékonakpoe, Carrefour des éperviers, Lomé-Togo · <a href="https://elkenando.github.io/Projet-appli_1xrecharge_Deepseek-harnes/legal">https://elkenando.github.io/Projet-appli_1xrecharge_Deepseek-harnes/legal</a></p>
     </div>
   </div>
-  <script>
-    document.getElementById('year').textContent = new Date().getFullYear();
-  </script>
 </body>
 </html>
